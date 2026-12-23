@@ -1,0 +1,20 @@
+# Environment & secret configs
+.env
+.env.*
+!.env.example
+
+# SQLite runtime database & WAL journals
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/

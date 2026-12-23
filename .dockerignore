@@ -1,0 +1,11 @@
+**/.venv
+**/.pytest_cache
+**/__pycache__
+**/*.pyc
+.git
+frontend/node_modules
+frontend/dist
+data/*.db
+data/*.db-wal
+data/*.db-shm
+C:/Users/

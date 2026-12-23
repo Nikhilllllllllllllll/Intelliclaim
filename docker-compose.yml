@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: intelliclaim-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - PYTHONPATH=/app
+      - HOST=0.0.0.0
+      - PORT=8000
+      - APP_ENV=${APP_ENV:-development}
+      - AUTH_SECRET_KEY=${AUTH_SECRET_KEY:-intelliclaim-dev-secret-change-in-prod}
+      - SECURE_COOKIES=${SECURE_COOKIES:-false}
+      - TRUST_PROXY_HEADERS=${TRUST_PROXY_HEADERS:-false}
+      - REQUIRE_HCX_SIGNATURE=${REQUIRE_HCX_SIGNATURE:-true}
+      - HCX_SHARED_SECRET=${HCX_SHARED_SECRET:-}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173}
+    volumes:
+      - intelliclaim-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - intelliclaim-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: intelliclaim-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - intelliclaim-net
+
+networks:
+  intelliclaim-net:
+    driver: bridge
+
+volumes:
+  intelliclaim-data:

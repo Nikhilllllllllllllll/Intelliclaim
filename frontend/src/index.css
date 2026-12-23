@@ -1,0 +1,413 @@
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/plus-jakarta-sans/800.css';
+
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/400-italic.css';
+@import '@fontsource/newsreader/500.css';
+@import '@fontsource/newsreader/600.css';
+@import '@fontsource/newsreader/600-italic.css';
+@import '@fontsource/newsreader/700.css';
+
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  html, body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #F7F5EB !important;
+    color: #18181D !important;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input, select, textarea, span, p, div, label, table, th, td {
+    font-family: inherit;
+  }
+
+  .font-serif, h1, h2, h3, h4, h5, h6, .serif-heading, .display-heading {
+    font-family: 'Newsreader', 'Heldane Display', Georgia, serif !important;
+  }
+
+  .font-mono, .code-number, .tabular-data {
+    font-family: 'JetBrains Mono', Menlo, Monaco, Courier New, monospace !important;
+  }
+
+  .font-sans {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  }
+}
+
+/* Warm Paper Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F2EA;
+}
+::-webkit-scrollbar-thumb {
+  background: #DDD7CA;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #BEB7A6;
+}
+
+/* Bold Brush Typewritten Burst Entering Animation (Canva-inspired Burst) */
+@keyframes iclBurstRing {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  35% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes iclContainerBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.28);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.11);
+  }
+  68% {
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes iclGlyphTypeBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) translateY(10px) rotate(-4deg);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.14) translateY(-2px) rotate(1.5deg);
+  }
+  82% {
+    transform: scale(0.96) translateY(0) rotate(-0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes iclSparkBurst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle, 0deg)) translateY(-10px) scaleY(0.2);
+  }
+  35% {
+    opacity: 1;
+    transform: rotate(var(--spark-angle, 0deg)) translateY(-54px) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle, 0deg)) translateY(-84px) scaleY(0.3);
+  }
+}
+
+@keyframes iclBrushUnderline {
+  0% {
+    stroke-dashoffset: 340;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.icl-burst-ring {
+  animation: iclBurstRing 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.icl-container-burst {
+  animation: iclContainerBurst 0.72s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.icl-glyph-burst {
+  display: inline-block;
+  opacity: 0;
+  animation: iclGlyphTypeBurst 0.46s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+.icl-spark-tick {
+  opacity: 0;
+  animation: iclSparkBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+}
+
+.icl-brush-underline {
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+  animation: iclBrushUnderline 0.55s cubic-bezier(0.32, 0, 0.15, 1) 0.42s forwards;
+}
+
+@keyframes iclTooltipEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.icl-tooltip-enter {
+  animation: iclTooltipEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Professional Color-Slide Gradient Buttons & Elevated Card Hovers */
+.icl-btn-gradient {
+  background-image: linear-gradient(110deg, #4F50FF 0%, #6C5CFF 48%, #3A3BE0 100%);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  transition:
+    background-position 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.icl-btn-gradient:hover {
+  background-position: 100% 50%;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px -4px rgba(79, 80, 255, 0.42);
+}
+
+.icl-btn-gradient:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.icl-btn-light-slide {
+  background-image: linear-gradient(110deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.96) 45%, #EAEBFF 100%);
+  background-size: 210% 100%;
+  background-position: 0% 50%;
+  transition:
+    background-position 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.icl-btn-light-slide:hover {
+  background-position: 100% 50%;
+  transform: translateY(-2px);
+  border-color: rgba(79, 80, 255, 0.45);
+  box-shadow: 0 14px 30px -4px rgba(18, 18, 22, 0.2);
+}
+
+.icl-card-elevate {
+  position: relative;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s ease;
+}
+
+.icl-card-elevate:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 24px 48px -12px rgba(79, 80, 255, 0.16),
+    0 12px 24px -8px rgba(24, 24, 29, 0.08);
+  border-color: rgba(79, 80, 255, 0.25);
+}
+
+@property --icl-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes iclBorderOrbit {
+  from {
+    --icl-border-angle: 0deg;
+  }
+  to {
+    --icl-border-angle: 360deg;
+  }
+}
+
+.icl-border-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--icl-border-angle),
+    var(--icl-ring-c1, #4F50FF) 0%,
+    var(--icl-ring-c2, #8A8CFF) 24%,
+    var(--icl-ring-c3, #CFD6FF) 48%,
+    var(--icl-ring-c2, #7A6BFF) 74%,
+    var(--icl-ring-c1, #4F50FF) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  animation: iclBorderOrbit 4.2s linear infinite;
+  animation-play-state: paused;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .icl-border-ring,
+.group:focus-within .icl-border-ring {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+/* Bento Pipeline Animated Flow Connectors */
+@keyframes iclFlowDash {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes iclArrowNudgeX {
+  0%, 100% {
+    transform: translateX(-1px);
+  }
+  50% {
+    transform: translateX(2.5px);
+  }
+}
+
+@keyframes iclArrowNudgeLeft {
+  0%, 100% {
+    transform: translateX(1.5px);
+  }
+  50% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes iclArrowNudgeY {
+  0%, 100% {
+    transform: translateY(-1px);
+  }
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+
+@keyframes iclBridgePulseLeft {
+  from {
+    left: 100%;
+  }
+  to {
+    left: -28%;
+  }
+}
+
+.icl-flow-dash {
+  animation: iclFlowDash 1.9s linear infinite;
+}
+
+.icl-arrowhead-x {
+  animation: iclArrowNudgeX 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.icl-arrowhead-left {
+  animation: iclArrowNudgeLeft 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.icl-arrowhead-y {
+  animation: iclArrowNudgeY 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.icl-bridge-beam {
+  animation: iclBridgePulseLeft 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.icl-glass-input:-webkit-autofill,
+.icl-glass-input:-webkit-autofill:hover,
+.icl-glass-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+@keyframes iclModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.icl-modal-enter {
+  animation: iclModalIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .icl-btn-gradient,
+  .icl-btn-light-slide,
+  .icl-card-elevate {
+    transition: none !important;
+    transform: none !important;
+  }
+  .icl-border-ring,
+  .icl-flow-dash,
+  .icl-arrowhead-x,
+  .icl-arrowhead-left,
+  .icl-arrowhead-y,
+  .icl-bridge-beam,
+  .icl-modal-enter {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .icl-burst-ring,
+  .icl-container-burst,
+  .icl-glyph-burst,
+  .icl-spark-tick,
+  .icl-brush-underline,
+  .icl-tooltip-enter {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

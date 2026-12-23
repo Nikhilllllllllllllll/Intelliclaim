@@ -1,0 +1,204 @@
+================================================================================
+INTELLICLAIM — FINAL AUDIT & POST-FIX VERIFICATION REPORT
+================================================================================
+Updated         : 2026-12-22 (Post 4-Agent Parallel Fix + Integration Verify)
+Verification    :
+  1) All 12 Backend/Domain/Red-Team Python Suites : 12/12 PASSED (TOTAL_FAILED=0)
+  2) Frontend Production Build (Vite + Tailwind)  : PASSED (1612 modules, exit 0)
+  3) Live SQLite DB (`data/intelliclaim_hcx.db`)    : 13 tables, 8 claims (001-008), 7 users
+  4) Root `.dockerignore` created; zero git repo initialized.
+
+--------------------------------------------------------------------------------
+SECTION 1: CRITICAL & HIGH PRIORITY FIX STATUS (ALL FIXED & VERIFIED)
+--------------------------------------------------------------------------------
+ID             | Status   | Where Fixed & What Was Done
+---------------+----------+-----------------------------------------------------
+NEW-CRIT-01    | FIXED    | backend/app/api/v1/hcx.py + claim_db.py
+               |          | Officers can no longer QUERY (or re-ESCALATE) an
+               |          | ESCALATED claim to wipe its fraud/license hold.
+               |          | Escalation reason, SIU clearance timestamp, and
+               |          | voided voucher IDs stay preserved in audit_payload.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-B01   | FIXED    | claim_db.py + hcx.py + claims.py
+               |          | Added allowed_from_statuses, expected_from_status,
+               |          | and ClaimStateConflictError inside BEGIN IMMEDIATE
+               |          | transactions; concurrent APPROVE / custom voucher
+               |          | race returns [200, 409 Conflict] cleanly.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-B02   | FIXED    | backend/app/api/v1/claims.py
+               |          | dispatch-custom-voucher restricted to Officer only,
+               |          | requires a saved SQLite workflow_id (400 if absent),
+               |          | and updates SQLite atomically under BEGIN IMMEDIATE.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-B03   | FIXED    | claims.py + AdjudicationPanel.jsx + ApprovalModal.jsx
+               |          | + HospitalPortalPage.jsx
+               |          | Hospital callers MUST supply workflow_id, pass ROHINI
+               |          | ownership check, and are blocked (403) unless DB
+               |          | status == APPROVED with real voucher_id. Hydrates
+               |          | authoritative DB values whenever workflow_id passed.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-B04   | FIXED    | backend/app/core/security.py + hcx.py + claims.py +
+               |          | forensics.py
+               |          | Removed blanket `and role != "admin"` bypass from
+               |          | require_roles(). Admin cannot call decision, reply,
+               |          | line-edit, submit, or fraud-verdict endpoints.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-B05   | FIXED    | backend/app/api/v1/hcx.py
+               |          | Hospital callers receive sanitized claim, line-item,
+               |          | and audit responses stripping SIU notes, forensic
+               |          | heatmaps/metrics, and internal staff identities.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-D01   | FIXED    | backend/app/services/adjudication/statutory_rules.py
+               |          | Validated discount credits now subtract properly from
+               |          | gross total_billed and display as DISCOUNT_CREDIT.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-D02   | FIXED    | backend/app/services/adjudication/statutory_rules.py
+               |          | Removed fabricated Rs.50,000 fallback when bill total
+               |          | is missing; returns 0.0 + MISSING_CLAIMED_AMOUNT.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-D03   | FIXED    | backend/app/services/adjudication/statutory_rules.py
+(+ CRIT-10)    |          | Each room row in a split stay retains its own cap
+               |          | inside line_by_line_analysis instead of reusing row 1.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-D04   | FIXED    | backend/app/services/adjudication/statutory_rules.py
+               |          | Proportional surgery/OT deduction applies only to
+               |          | standard room excess, NOT ICU excess over 2% SI.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-D05   | FIXED    | backend/app/services/adjudication/identity_matcher.py
+               |          | Removed 3-char first-name prefix shortcut; uses full
+               |          | match or SequenceMatcher >= 0.85 similarity.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-D06   | FIXED    | backend/app/services/adjudication/identity_matcher.py
+               |          | Unicode NFKC + isalpha()/Indic marks preserve
+               |          | regional-language patient names without erasure.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-D07   | FIXED    | settlement_letter_generator.py
+               |          | Respects explicit status/decision before printing
+               |          | APPROVED & DISPATCHED TO HOSPITAL DESK wording.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-D08   | FIXED    | ela_analyzer.py + noise_analyzer.py + ocr_engine.py
+               |          | Enforced 24 MP pixel limit before decoding/upscaling.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-F01   | FIXED    | frontend/src/config/roles.js + ForensicLabPage.jsx
+               |          | Replaced Admin wildcard route access with explicit
+               |          | allowlist (blocking /hospital & /forensic-lab); SIU
+               |          | verdict bar & case selector restricted to role == siu.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-F02   | FIXED    | frontend/src/context/AuthContext.jsx
+               |          | Monotonic loadRequestIdRef discards stale responses
+               |          | when switching claims rapidly.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-F03   | FIXED    | frontend/src/context/AuthContext.jsx
+               |          | logout() clears presets, role state, localStorage
+               |          | role/onboarded/token/user keys, and active claims.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-F04   | FIXED    | frontend/src/pages/ForensicLabPage.jsx
+               |          | Disabled/replaced Escalate to SIU when claim is already
+               |          | ESCALATED, APPROVED, or REJECTED.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-F05   | FIXED    | frontend/src/pages/AdjudicationWorkspace.jsx
+               |          | Hid Approve/Query/Escalate/adjuster controls while
+               |          | claim status is ESCALATED (Held by SIU — Read Only).
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-F06   | FIXED    | frontend/src/pages/AdminConsolePage.jsx
+               |          | Added busyKey double-click guards, try/catch/finally,
+               |          | and visible error notices across all 7 handlers + load.
+---------------+----------+-----------------------------------------------------
+NEW-HIGH-F07   | FIXED    | frontend/src/App.jsx
+(+ HIGH-20)    |          | Skips EntranceSplash when ?login=1, authenticated, or
+               |          | deep-linking; HomePage adds smooth hash scroll.
+---------------+----------+-----------------------------------------------------
+
+--------------------------------------------------------------------------------
+SECTION 2: MEDIUM PRIORITY FIX STATUS (ALL 37 ITEMS FIXED & VERIFIED)
+--------------------------------------------------------------------------------
+- NEW-MED-B01 [FIXED] : claim_queue.py reads fresh DB state in get_workflow()
+                        and caps in-memory cache at 250 entries under RLock.
+- NEW-MED-B02 [FIXED] : Keyed login rate limit on (email, client_ip) + per-IP
+(+ HIGH-04)             sliding cap + unified trusted-proxy client IP helper.
+- NEW-MED-B03 [FIXED] : Added append-only system_audit_events table (13th SQLite
+                        table, no ON DELETE CASCADE) logging auth, admin edits,
+                        vouchers, and PHI document/PDF access.
+- NEW-MED-B04 [FIXED] : /claims/analyze-upload runs PDF/OCR via run_in_threadpool.
+- NEW-MED-B05 [FIXED] : Hospital /reply verifies image files via PIL.verify(),
+                        sanitizes filenames, and stores files in claim_docs/replies.
+- NEW-MED-B06 [FIXED] : Hospital upload identity checks rate-limited with uniform
+                        non-oracle error response on mismatch.
+- NEW-MED-B07 [FIXED] : forensics/ombudsman-dossier restricted to siu/officer
+                        and hydrates authoritative DB record when workflow_id given.
+- NEW-MED-B08 [FIXED] : Strict Pydantic finite/bounded validation added on
+(+ MED-02)              evaluate-multi-policy, dispatch-custom-voucher,
+                        analyze-upload, and /hcx/claim/submit (HCXClaimRequest).
+- NEW-MED-B09 [FIXED] : Seeded 004/006 updated from BREACHED_RED -> URGENT_RED
+                        with populated line-item deductions; dynamic SLA for
+                        new claims; analytics counts approved only when status
+                        == APPROVED; removed silent 200/250/500 query caps.
+- NEW-MED-B10 [FIXED] : docker-compose.yml binds 127.0.0.1:8000:8000, defaults
+(+ HIGH-03)             TRUST_PROXY_HEADERS=false & REQUIRE_HCX_SIGNATURE=true.
+- NEW-MED-D01 [FIXED] : Atomic lock across check+insert in module_d_validators
+                        with bounded 5,000-entry LRU cache.
+- NEW-MED-D02 [FIXED] : Canonical ISO dates inside dedup & person-event hashes
+(+ CRIT-12)             plus near-duplicate same-policy/date alerts.
+- NEW-MED-D03 [FIXED] : Case-insensitive NMC stripping & manual-review flag on
+                        short doctor initials.
+- NEW-MED-D04 [FIXED] : Topical antiseptic filter applied across combined_text.
+- NEW-MED-D05 [FIXED] : Word-boundary regex on clinical expected_procedures.
+- NEW-MED-D06 [FIXED] : Waiting period keywords evaluated against primary diag/
+                        negation-filtered context (ignoring "rule out ...").
+- NEW-MED-D07 [FIXED] : Middle-name subset matching requires same first & last name.
+- NEW-MED-D08 [FIXED] : Metadata-only hits cap at SUSPICIOUS_REQUIRES_REVIEW.
+- NEW-MED-D09 [FIXED] : Word boundaries on trusted billing software signatures.
+- NEW-MED-D10 [FIXED] : Spatial-hash Union-Find in ela_analyzer; full-page stride
+(+ CRIT-08)             in noise_analyzer + os.PathLike support.
+- NEW-MED-D11 [FIXED] : _safe_float with math.isfinite & clamped daily cash benefit.
+- NEW-MED-D12 [FIXED] : Table extractor skips lines >300 chars before complex regex.
+- NEW-MED-D13 [FIXED] : Ombudsman Pillow fallback sanitizes strings via _pdf_safe_text.
+- NEW-MED-D14 [FIXED] : Primary consultations/implants exempted from consumable cuts.
+- NEW-MED-D15 [FIXED] : PDF fallback marks forensics SKIPPED_NO_PDF_RENDERER.
+- NEW-MED-F01 [FIXED] : QueueCommandCenter adds inboxReqIdRef, AbortController & 280ms debounce.
+- NEW-MED-F02 [FIXED] : SLA countdown displays Paused (Query) / Held (SIU).
+- NEW-MED-F03 [FIXED] : Settlement/Approval PDF downloads surface inline error alerts.
+- NEW-MED-F04 [FIXED] : Workspace cancels stale audit-trail/multi-policy fetches
+(+ CRIT-05)             and dynamically infers/selects multi-policy event_type.
+- NEW-MED-F05 [FIXED] : ForensicLab cancels mount fetch & refreshes flaggedCases after verdict.
+- NEW-MED-F06 [FIXED] : CompletedRecordsPage guards archive fetches & shows Open errors.
+- NEW-MED-F07 [FIXED] : Stable apiFetch identity via isAuthenticatedRef.
+- NEW-MED-F08 [FIXED] : Modals support Escape key, backdrop close & body scroll lock.
+(+ UX-02)
+- NEW-MED-F09 [FIXED] : Safe patient_age & Number(val||0).toLocaleString() in ProfilePanel.
+- NEW-MED-F10 [FIXED] : Safe Number(val||0).toLocaleString() in Adjudication & LineItems panels.
+- NEW-MED-F11 [FIXED] : ErrorBoundary hides raw error stack/message in production builds.
+- NEW-MED-F12 [FIXED] : Removed external Google Fonts, tightened nginx.conf CSP,
+(+ LOW-04, HIGH-07)     added `location ^~ /api/`, timeouts, and 25m upload headroom.
+
+--------------------------------------------------------------------------------
+SECTION 3: LOW, DOCS & REMAINING ITEMS STATUS
+--------------------------------------------------------------------------------
+- Fixed HIGH-01 (/auth/me & /auth/login key parity via build_unified_user_profile).
+- Fixed HIGH-05 (admin.py clears registry_cache & reloads CGHS tariffs under lock).
+- Fixed HIGH-06 (claim_db.list_claims applies rohini_code filter in SQL WHERE).
+- Fixed HIGH-09 (replaced Tailwind v4 classes shadow-2xs/xs, backdrop-blur-xs).
+- Fixed HIGH-13 (statutory_rules enforces hospital_never_event_alerts -> 0 payable).
+- Fixed HIGH-17 (AuthContext no longer eagerly hydrates officer presets for all roles).
+- Fixed MED-01 (HospitalPortalPage room tiers aligned with statutory ROOM_TIER_ORDER).
+- Fixed MED-06 & MED-09 (rate limiter inside CORS/headers; DB ping in /health).
+- Fixed LOW-03 (added root .dockerignore).
+- Fixed all NEW-LOW-B01..B11 (except moving test generators out of tests/ noted below),
+  all NEW-LOW-D01..D07, and all NEW-LOW-F01..F08 (including deleting unused login-bg.jpg,
+  cleaning legacy jargon in EscalateModal/PortalShell/roles.js, removing dead workspace code).
+- Fixed DOC-01..DOC-07 across README.md, docs/01..08 (updated to 13 pages / 14 routes,
+  13 SQLite tables incl. system_audit_events, centered LoginModal popup, DOC-08 link),
+  START_INTELLICLAIM.bat, RUN_ALL_TESTS.bat (12 standalone + live-server e2e check),
+  .github/workflows/ci.yml, and tests/test_table_ocr.py.
+
+Intentionally Left / Deferred Items (Low Risk / Non-Blocking):
+1. [NEW-LOW-B09 / LOW-09] `backend/Dockerfile` still includes `tests/` because
+   demo preset helpers (`generate_test_bills.py`) live in `tests/`. Moving demo
+   generators into `backend/app/assets/` can be done anytime as a small refactor.
+2. [UX-01 / UX-04] Full automated WCAG contrast & mobile-viewport pixel sweep
+   across all breakpoints (320px/375px/768px) was not executed with a headless
+   browser suite in this pass.
+3. [tests/test_e2e_workbench.py] Skipped cleanly by `RUN_ALL_TESTS.bat` when
+   live servers (`:8000` / `:3000`) and E2E credentials are not active; intended
+   for live deployment verification.
+================================================================================

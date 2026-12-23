@@ -4,7 +4,7 @@
 !.env.example
 
 # SQLite runtime database & WAL journals
-data/
+/data/
 *.db
 *.db-wal
 *.db-shm

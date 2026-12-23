@@ -22,7 +22,7 @@ RUN pip install --no-cache-dir -r /app/backend/requirements.txt
 
 # Copy backend application source and test fixtures
 COPY backend /app/backend
-COPY tests /app/tests
+
 
 # Create non-root system user and configure permissions
 RUN groupadd -g 10001 intelliclaim && \
